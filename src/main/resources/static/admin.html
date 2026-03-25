@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 data-i18n="admin_title">Admin Panel</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="/profile.html" data-i18n="nav_profile">Profile</a>
+    <a href="/courses.html" data-i18n="nav_courses">Courses</a>
+    <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
+    <a href="/gradebook.html" data-i18n="nav_gradebook">Gradebook</a>
+    <a href="/deadlines.html" data-i18n="nav_deadlines">Deadlines</a>
+    <a href="/admin.html" data-i18n="nav_admin">Admin Panel</a>
+
+    <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
+    <select id="languageSwitcher">
+      <option value="el">Ελληνικά</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
+
+  <main class="page">
+    <div class="card">
+      <h2 data-i18n="section_admin_info">Admin Info</h2>
+      <div class="course-box">
+        <p id="adminInfo" data-i18n="loading_text">Loading...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_user_management">User Management</h2>
+      <p id="adminMessageBox" class="alert hidden"></p>
+      <div id="usersList" data-i18n="loading_text">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_system_courses">All Courses</h2>
+      <div id="coursesList" data-i18n="loading_text">Loading...</div>
+    </div>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

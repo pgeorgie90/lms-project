@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Courses</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 data-i18n="courses_title">Courses</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="/profile.html" data-i18n="nav_profile">Profile</a>
+    <a href="/courses.html" data-i18n="nav_courses">Courses</a>
+    <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
+    <a href="/gradebook.html" data-i18n="nav_gradebook">Gradebook</a>
+    <a href="/deadlines.html" data-i18n="nav_deadlines">Deadlines</a>
+
+    <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
+    <select id="languageSwitcher">
+      <option value="el">Ελληνικά</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
+
+  <main class="page">
+    <div class="card">
+      <h2 data-i18n="section_user_info">User Info</h2>
+      <p id="me">Loading user...</p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_search_courses">Search / Filter / Sort Courses</h2>
+
+      <label data-i18n="label_search_title">Search by title</label><br/>
+      <input id="searchTitle" data-i18n-placeholder="label_search_title" /><br/><br/>
+
+      <label data-i18n="label_search_creator">Filter by creator email</label><br/>
+      <input id="searchCreator" data-i18n-placeholder="label_search_creator" /><br/><br/>
+
+      <label data-i18n="label_sort">Sort</label><br/>
+      <select id="sortSelect">
+        <option value="newest" data-i18n="sort_newest">Newest first</option>
+        <option value="oldest" data-i18n="sort_oldest">Oldest first</option>
+        <option value="title_asc" data-i18n="sort_title_asc">Title A-Z</option>
+        <option value="title_desc" data-i18n="sort_title_desc">Title Z-A</option>
+      </select><br/><br/>
+
+      <div class="actions-row">
+        <button id="searchBtn" data-i18n="button_search">Search</button>
+        <button id="clearBtn" data-i18n="button_clear_filters">Clear Filters</button>
+      </div>
+    </div>
+
+    <div class="card" id="createSection">
+      <h2 data-i18n="section_create_course">Create Course</h2>
+
+      <label data-i18n="label_course_title">Title</label><br/>
+      <input id="title" /><br/><br/>
+
+      <label data-i18n="label_course_description">Description</label><br/>
+      <textarea id="description" rows="5"></textarea><br/><br/>
+
+      <button id="createBtn" data-i18n="button_create_course">Create Course</button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_all_courses">All Courses</h2>
+      <div id="coursesList">Loading courses...</div>
+    </div>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/courses.js"></script>
+</body>
+</html>

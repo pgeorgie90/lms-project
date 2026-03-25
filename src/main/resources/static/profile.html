@@ -1,0 +1,73 @@
+Ολόκληρος κώδικας:
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Profile</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 data-i18n="profile_title">Profile and Account Settings</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="/profile.html" data-i18n="nav_profile">Profile</a>
+    <a href="/courses.html" data-i18n="nav_courses">Courses</a>
+    <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
+    <a href="/gradebook.html" data-i18n="nav_gradebook">Gradebook</a>
+    <a href="/deadlines.html" data-i18n="nav_deadlines">Deadlines</a>
+    <a href="/admin.html" id="adminNavLink" class="hidden" data-i18n="nav_admin">Admin Panel</a>
+
+    <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
+    <select id="languageSwitcher">
+      <option value="el">Ελληνικά</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
+
+  <main class="page">
+    <div class="card">
+      <h2 data-i18n="section_profile_info">My Profile</h2>
+      <div class="course-box">
+        <p id="profileInfo" data-i18n="loading_text">Loading...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_update_name">Update Full Name</h2>
+
+      <p id="profileUpdateMsg" class="alert hidden"></p>
+
+      <label data-i18n="label_full_name">Full name</label><br/>
+      <input id="fullName" type="text" /><br/><br/>
+
+      <button id="saveProfileBtn" data-i18n="button_save_profile">Save Profile</button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_change_password">Change Password</h2>
+
+      <p id="passwordMsg" class="alert hidden"></p>
+
+      <label data-i18n="label_current_password">Current password</label><br/>
+      <div class="actions-row">
+        <input id="currentPassword" type="password" />
+        <button type="button" id="toggleCurrentPasswordBtn">👁</button>
+      </div><br/>
+
+      <label data-i18n="label_new_password">New password</label><br/>
+      <div class="actions-row">
+        <input id="newPassword" type="password" />
+        <button type="button" id="toggleNewPasswordBtn">👁</button>
+      </div><br/>
+
+      <button id="changePasswordBtn" data-i18n="button_change_password">Change Password</button>
+    </div>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

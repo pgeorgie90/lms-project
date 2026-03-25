@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 data-i18n="dashboard_title">LMS Dashboard</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="/profile.html" data-i18n="nav_profile">Profile</a>
+    <a href="/courses.html" data-i18n="nav_courses">Courses</a>
+    <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
+    <a href="/gradebook.html" data-i18n="nav_gradebook">Gradebook</a>
+    <a href="/deadlines.html" data-i18n="nav_deadlines">Deadlines</a>
+    <a href="/admin.html" id="adminNavLink" class="hidden" data-i18n="nav_admin">Admin Panel</a>
+
+    <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
+    <select id="languageSwitcher">
+      <option value="el">Ελληνικά</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
+
+  <main class="page">
+    <div class="card">
+      <h2 data-i18n="section_user_info">User Info</h2>
+      <div id="whoCard" class="course-box">
+        <p id="who" data-i18n="loading_text">Loading...</p>
+      </div>
+      <div class="actions-row" style="margin-top:12px;">
+        <button id="logoutBtn" class="danger" data-i18n="button_logout">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_overview">Overview</h2>
+      <div class="grid">
+        <div class="stat-card">
+          <div class="stat-label">Courses</div>
+          <div class="stat-value" id="statCourses">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Lessons</div>
+          <div class="stat-value" id="statLessons">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Assignments</div>
+          <div class="stat-value" id="statAssignments">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Quizzes</div>
+          <div class="stat-value" id="statQuizzes">0</div>
+        </div>
+      </div>
+      <p class="small-text" id="statsRoleText"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="section_quick_nav">Quick Navigation</h2>
+      <div class="actions-row">
+        <a href="/profile.html"><button type="button" data-i18n="quick_profile">Go to Profile</button></a>
+        <a href="/courses.html"><button type="button" data-i18n="quick_courses">Go to Courses</button></a>
+        <a href="/my-courses.html"><button type="button" data-i18n="quick_my_courses">Go to My Courses</button></a>
+        <a href="/gradebook.html"><button type="button" data-i18n="quick_gradebook">Go to Gradebook</button></a>
+        <a href="/deadlines.html"><button type="button" data-i18n="quick_deadlines">Go to Deadlines</button></a>
+        <a href="/admin.html" id="adminQuickLink" class="hidden"><button type="button" data-i18n="quick_admin">Go to Admin Panel</button></a>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

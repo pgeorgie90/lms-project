@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Login</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <h1>Login</h1>
+  <p id="msg"></p>
+
+  <form method="post" action="/api/auth/login">
+    <label>Email</label><br/>
+    <input name="username" type="email" required /><br/><br/>
+
+    <label>Password</label><br/>
+    <input name="password" type="password" required /><br/><br/>
+
+    <button type="submit">Login</button>
+  </form>
+
+  <p><a href="/register.html">Create account</a></p>
+  <script src="/js/login.js"></script>
+</body>
+</html>

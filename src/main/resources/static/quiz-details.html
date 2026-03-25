@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Quiz Details</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 data-i18n="quiz_details_title">Quiz Details</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="/profile.html" data-i18n="nav_profile">Profile</a>
+    <a href="/activity.html" data-i18n="nav_activity">Activity</a>
+    <a href="/courses.html" data-i18n="nav_courses">Courses</a>
+    <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
+
+    <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
+    <select id="languageSwitcher">
+      <option value="el">Ελληνικά</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
+
+  <main class="page">
+    <div class="card" id="quizInfo">Loading quiz...</div>
+
+    <div class="card" id="questionCreateSection">
+      <h2>Add Question</h2>
+
+      <label>Question text</label><br/>
+      <textarea id="questionText" rows="4" cols="70"></textarea><br/><br/>
+
+      <label>Option 1</label><br/>
+      <input id="option1" /><br/><br/>
+
+      <label>Option 2</label><br/>
+      <input id="option2" /><br/><br/>
+
+      <label>Option 3</label><br/>
+      <input id="option3" /><br/><br/>
+
+      <label>Option 4</label><br/>
+      <input id="option4" /><br/><br/>
+
+      <label>Correct option index (1-4)</label><br/>
+      <input id="correctOptionIndex" type="number" min="1" max="4" /><br/><br/>
+
+      <button id="createQuestionBtn">Add Question</button>
+    </div>
+
+    <div class="card">
+      <h2>Questions</h2>
+      <div id="questionsList">Loading questions...</div>
+    </div>
+
+    <div class="card" id="attemptsSection">
+      <h2>Quiz Attempts</h2>
+      <button id="loadAttemptsBtn">Load Attempts</button>
+      <div id="attemptsList"></div>
+    </div>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/quiz-details.js"></script>
+</body>
+</html>

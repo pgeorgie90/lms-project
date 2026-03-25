@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Reports</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Admin Reports</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/profile.html">Profile</a>
+    <a href="/courses.html">Courses</a>
+    <a href="/my-courses.html">My Courses</a>
+    <a href="/gradebook.html">Gradebook</a>
+    <a href="/deadlines.html">Deadlines</a>
+    <a href="/admin.html">Admin Panel</a>
+    <a href="/admin-reports.html">Reports</a>
+  </nav>
+
+  <main class="page">
+    <div class="card">
+      <h2>System Overview</h2>
+      <div class="grid">
+        <div class="stat-card"><div class="stat-label">Users</div><div class="stat-value" id="totalUsers">0</div></div>
+        <div class="stat-card"><div class="stat-label">Students</div><div class="stat-value" id="totalStudents">0</div></div>
+        <div class="stat-card"><div class="stat-label">Instructors</div><div class="stat-value" id="totalInstructors">0</div></div>
+        <div class="stat-card"><div class="stat-label">Admins</div><div class="stat-value" id="totalAdmins">0</div></div>
+        <div class="stat-card"><div class="stat-label">Courses</div><div class="stat-value" id="totalCourses">0</div></div>
+        <div class="stat-card"><div class="stat-label">Lessons</div><div class="stat-value" id="totalLessons">0</div></div>
+        <div class="stat-card"><div class="stat-label">Assignments</div><div class="stat-value" id="totalAssignments">0</div></div>
+        <div class="stat-card"><div class="stat-label">Quizzes</div><div class="stat-value" id="totalQuizzes">0</div></div>
+        <div class="stat-card"><div class="stat-label">Enrollments</div><div class="stat-value" id="totalEnrollments">0</div></div>
+        <div class="stat-card"><div class="stat-label">Submissions</div><div class="stat-value" id="totalSubmissions">0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Performance Metrics</h2>
+      <p><strong>Average Submission Grade:</strong> <span id="avgSubmissionGrade">-</span></p>
+      <p><strong>Average Quiz Performance:</strong> <span id="avgQuizPercent">-</span></p>
+    </div>
+
+    <div class="card">
+      <h2>Top Instructors by Courses</h2>
+      <div id="topInstructors"></div>
+    </div>
+
+    <div class="card">
+      <h2>Top Courses by Enrollments</h2>
+      <div id="topCourses"></div>
+    </div>
+  </main>
+
+  <script src="/js/admin-reports.js"></script>
+</body>
+</html>

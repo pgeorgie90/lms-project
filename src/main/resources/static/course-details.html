@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Course Details</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 data-i18n="course_details_title">Course Details</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
+    <a href="/profile.html" data-i18n="nav_profile">Profile</a>
+    <a href="/courses.html" data-i18n="nav_courses">Courses</a>
+    <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
+    <a href="/gradebook.html" data-i18n="nav_gradebook">Gradebook</a>
+    <a href="/deadlines.html" data-i18n="nav_deadlines">Deadlines</a>
+
+    <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
+    <select id="languageSwitcher">
+      <option value="el">Ελληνικά</option>
+      <option value="en">English</option>
+    </select>
+  </nav>
+
+  <main class="page">
+    <div class="card" id="courseInfo">Loading course...</div>
+
+    <div class="card" id="announcementCreateSection">
+      <h2 class="section-title" data-i18n="section_add_announcement">Add Announcement</h2>
+
+      <label data-i18n="label_announcement_title">Announcement title</label><br/>
+      <input id="announcementTitle" /><br/><br/>
+
+      <label data-i18n="label_announcement_content">Announcement content</label><br/>
+      <textarea id="announcementContent" rows="6"></textarea><br/><br/>
+
+      <button id="createAnnouncementBtn" data-i18n="button_create_announcement">Create Announcement</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title" data-i18n="section_announcements">Announcements</h2>
+      <div id="announcementsList">Loading announcements...</div>
+    </div>
+
+    <div class="card" id="lessonCreateSection">
+      <h2 class="section-title" data-i18n="section_add_lesson">Add Lesson</h2>
+
+      <label data-i18n="label_lesson_title">Lesson title</label><br/>
+      <input id="lessonTitle" /><br/><br/>
+
+      <label data-i18n="label_lesson_content">Lesson content</label><br/>
+      <textarea id="lessonContent" rows="8"></textarea><br/><br/>
+
+      <label data-i18n="label_lesson_file">Lesson file</label><br/>
+      <input id="lessonFile" type="file" /><br/><br/>
+
+      <button id="createLessonBtn" data-i18n="button_create_lesson">Create Lesson</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title" data-i18n="section_lessons">Lessons</h2>
+      <div id="lessonsList">Loading lessons...</div>
+    </div>
+
+    <div class="card" id="assignmentCreateSection">
+      <h2 class="section-title" data-i18n="section_add_assignment">Add Assignment</h2>
+
+      <label data-i18n="label_assignment_title">Assignment title</label><br/>
+      <input id="assignmentTitle" /><br/><br/>
+
+      <label data-i18n="label_assignment_description">Description</label><br/>
+      <textarea id="assignmentDescription" rows="6"></textarea><br/><br/>
+
+      <label data-i18n="label_assignment_due_date">Due date</label><br/>
+      <input id="assignmentDueDate" type="date" /><br/><br/>
+
+      <button id="createAssignmentBtn" data-i18n="button_create_assignment">Create Assignment</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title" data-i18n="section_assignments">Assignments</h2>
+      <div id="assignmentsList">Loading assignments...</div>
+    </div>
+
+    <div class="card" id="quizCreateSection">
+      <h2 class="section-title" data-i18n="section_add_quiz">Add Quiz</h2>
+
+      <label data-i18n="label_quiz_title">Quiz title</label><br/>
+      <input id="quizTitle" /><br/><br/>
+
+      <button id="createQuizBtn" data-i18n="button_create_quiz">Create Quiz</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title" data-i18n="section_quizzes">Quizzes</h2>
+      <div id="quizzesList">Loading quizzes...</div>
+    </div>
+  </main>
+
+  <!-- LESSON EDIT MODAL -->
+  <div class="modal-overlay" id="lessonEditModal">
+    <div class="modal-box">
+      <h2 data-i18n="modal_edit_lesson_title">Edit Lesson</h2>
+
+      <label data-i18n="label_lesson_title">Lesson title</label><br/>
+      <input id="editLessonTitle" /><br/><br/>
+
+      <label data-i18n="label_lesson_content">Lesson content</label><br/>
+      <textarea id="editLessonContent" rows="12"></textarea><br/><br/>
+
+      <div id="currentLessonFileArea"></div><br/>
+
+      <label data-i18n="modal_replace_file">Replace file</label><br/>
+      <input id="editLessonFile" type="file" /><br/><br/>
+
+      <label>
+        <input id="removeLessonFileCheckbox" type="checkbox" />
+        <span data-i18n="modal_remove_existing_file">Remove existing file</span>
+      </label><br/><br/>
+
+      <div class="actions-row">
+        <button id="saveLessonEditBtn" data-i18n="button_save">Save</button>
+        <button id="closeLessonEditBtn" data-i18n="button_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANNOUNCEMENT EDIT MODAL -->
+  <div class="modal-overlay" id="announcementEditModal">
+    <div class="modal-box">
+      <h2>Edit Announcement</h2>
+
+      <label data-i18n="label_announcement_title">Announcement title</label><br/>
+      <input id="editAnnouncementTitle" /><br/><br/>
+
+      <label data-i18n="label_announcement_content">Announcement content</label><br/>
+      <textarea id="editAnnouncementContent" rows="12"></textarea><br/><br/>
+
+      <div class="actions-row">
+        <button id="saveAnnouncementEditBtn" data-i18n="button_save">Save</button>
+        <button id="closeAnnouncementEditBtn" data-i18n="button_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSIGNMENT EDIT MODAL -->
+  <div class="modal-overlay" id="assignmentEditModal">
+    <div class="modal-box">
+      <h2>Edit Assignment</h2>
+
+      <label data-i18n="label_assignment_title">Assignment title</label><br/>
+      <input id="editAssignmentTitle" /><br/><br/>
+
+      <label data-i18n="label_assignment_description">Description</label><br/>
+      <textarea id="editAssignmentDescription" rows="12"></textarea><br/><br/>
+
+      <label data-i18n="label_assignment_due_date">Due date</label><br/>
+      <input id="editAssignmentDueDate" type="date" /><br/><br/>
+
+      <div class="actions-row">
+        <button id="saveAssignmentEditBtn" data-i18n="button_save">Save</button>
+        <button id="closeAssignmentEditBtn" data-i18n="button_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/course-details.js"></script>
+</body>
+</html>
