@@ -7,31 +7,39 @@
 </head>
 <body>
   <header class="topbar">
-    <h1 data-i18n="quiz_details_title">Quiz Details</h1>
+    <h1>Quiz Details</h1>
   </header>
 
   <nav class="navbar">
-    <a href="/dashboard.html" data-i18n="nav_dashboard">Dashboard</a>
-    <a href="/profile.html" data-i18n="nav_profile">Profile</a>
-    <a href="/activity.html" data-i18n="nav_activity">Activity</a>
-    <a href="/courses.html" data-i18n="nav_courses">Courses</a>
-    <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
-
-    <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
-    <select id="languageSwitcher">
-      <option value="el">Ελληνικά</option>
-      <option value="en">English</option>
-    </select>
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/profile.html">Profile</a>
+    <a href="/courses.html">Courses</a>
+    <a href="/my-courses.html">My Courses</a>
+    <a href="/gradebook.html">Gradebook</a>
+    <a href="/deadlines.html">Deadlines</a>
+    <a href="/help.html">Help / About</a>
+    <a href="/messages.html">Messages</a>
   </nav>
 
   <main class="page">
-    <div class="card" id="quizInfo">Loading quiz...</div>
+    <div class="card">
+      <div id="quizHeader">Loading quiz...</div>
+    </div>
 
-    <div class="card" id="questionCreateSection">
+    <div class="card" id="quizEditSection" style="display:none;">
+      <h2>Edit Quiz Title</h2>
+      <input id="editQuizTitle" />
+      <div class="actions-row" style="margin-top:12px;">
+        <button id="saveQuizTitleBtn">Save Quiz Title</button>
+        <button id="deleteQuizBtn" class="danger">Delete Quiz</button>
+      </div>
+    </div>
+
+    <div class="card" id="questionCreateSection" style="display:none;">
       <h2>Add Question</h2>
 
       <label>Question text</label><br/>
-      <textarea id="questionText" rows="4" cols="70"></textarea><br/><br/>
+      <textarea id="questionText" rows="4"></textarea><br/><br/>
 
       <label>Option 1</label><br/>
       <input id="option1" /><br/><br/>
@@ -48,7 +56,7 @@
       <label>Correct option index (1-4)</label><br/>
       <input id="correctOptionIndex" type="number" min="1" max="4" /><br/><br/>
 
-      <button id="createQuestionBtn">Add Question</button>
+      <button id="addQuestionBtn">Add Question</button>
     </div>
 
     <div class="card">
@@ -56,14 +64,47 @@
       <div id="questionsList">Loading questions...</div>
     </div>
 
-    <div class="card" id="attemptsSection">
+    <div class="card" id="studentSubmitSection" style="display:none;">
+      <h2>Submit Quiz</h2>
+      <button id="submitQuizBtn">Submit Quiz</button>
+    </div>
+
+    <div class="card" id="attemptsSection" style="display:none;">
       <h2>Quiz Attempts</h2>
       <button id="loadAttemptsBtn">Load Attempts</button>
-      <div id="attemptsList"></div>
+      <div id="attemptsList" style="margin-top:12px;"></div>
     </div>
   </main>
 
-  <script src="/js/i18n.js"></script>
+  <div class="modal-overlay" id="editQuestionModal">
+    <div class="modal-box">
+      <h2>Edit Question</h2>
+
+      <label>Question text</label><br/>
+      <textarea id="editQuestionText" rows="4"></textarea><br/><br/>
+
+      <label>Option 1</label><br/>
+      <input id="editOption1" /><br/><br/>
+
+      <label>Option 2</label><br/>
+      <input id="editOption2" /><br/><br/>
+
+      <label>Option 3</label><br/>
+      <input id="editOption3" /><br/><br/>
+
+      <label>Option 4</label><br/>
+      <input id="editOption4" /><br/><br/>
+
+      <label>Correct option index (1-4)</label><br/>
+      <input id="editCorrectOptionIndex" type="number" min="1" max="4" /><br/><br/>
+
+      <div class="actions-row">
+        <button id="saveQuestionEditBtn">Save</button>
+        <button id="closeQuestionEditBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/js/quiz-details.js"></script>
 </body>
 </html>

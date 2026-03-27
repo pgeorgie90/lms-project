@@ -4,6 +4,8 @@ import gr.lms.lms.dto.CreateQuizQuestionRequest;
 import gr.lms.lms.dto.CreateQuizRequest;
 import gr.lms.lms.dto.SubmitQuizAnswerRequest;
 import gr.lms.lms.dto.SubmitQuizRequest;
+import gr.lms.lms.dto.UpdateQuizQuestionRequest;
+import gr.lms.lms.dto.UpdateQuizRequest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +67,67 @@ public class QuizService {
         );
 
         return saved;
+    }
+
+    public Quiz updateQuiz(Long quizId, UpdateQuizRequest req, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.getRole() != Role.INSTRUCTOR) {
+            throw new RuntimeException("Only instructors can update quizzes");
+        }
+
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new RuntimeException("Quiz not found"));
+
+        if (!quiz.getCourse().getCreatedByEmail().equals(userEmail)) {
+            throw new RuntimeException("You can only update quizzes in your own courses");
+        }
+
+        quiz.setTitle(req.title);
+        Quiz saved = quizRepository.save(quiz);
+
+        activityLogService.log(
+                userEmail,
+                "QUIZ_EDIT",
+                "Updated quiz: " + saved.getTitle(),
+                saved.getCourse().getTitle()
+        );
+
+        return saved;
+    }
+
+    public void deleteQuiz(Long quizId, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.getRole() != Role.INSTRUCTOR) {
+            throw new RuntimeException("Only instructors can delete quizzes");
+        }
+
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new RuntimeException("Quiz not found"));
+
+        if (!quiz.getCourse().getCreatedByEmail().equals(userEmail)) {
+            throw new RuntimeException("You can only delete quizzes in your own courses");
+        }
+
+        List<QuizQuestion> questions = quizQuestionRepository.findByQuizId(quizId);
+        for (QuizQuestion question : questions) {
+            List<QuizOption> options = quizOptionRepository.findByQuestionId(question.getId());
+            quizOptionRepository.deleteAll(options);
+        }
+
+        quizQuestionRepository.deleteAll(questions);
+        quizAttemptRepository.deleteAll(quizAttemptRepository.findByQuizId(quizId));
+        quizRepository.delete(quiz);
+
+        activityLogService.log(
+                userEmail,
+                "QUIZ_DELETE",
+                "Deleted quiz: " + quiz.getTitle(),
+                quiz.getCourse().getTitle()
+        );
     }
 
     public List<Quiz> getQuizzesByCourse(Long courseId, String userEmail) {
@@ -134,6 +197,94 @@ public class QuizService {
         return question;
     }
 
+    public QuizQuestion updateQuestion(Long questionId, UpdateQuizQuestionRequest req, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.getRole() != Role.INSTRUCTOR) {
+            throw new RuntimeException("Only instructors can update quiz questions");
+        }
+
+        QuizQuestion question = quizQuestionRepository.findById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found"));
+
+        Quiz quiz = question.getQuiz();
+
+        if (!quiz.getCourse().getCreatedByEmail().equals(userEmail)) {
+            throw new RuntimeException("You can only update questions in your own quizzes");
+        }
+
+        int correctIndex = req.correctOptionIndex == null ? -1 : req.correctOptionIndex;
+        if (correctIndex < 1 || correctIndex > 4) {
+            throw new RuntimeException("correctOptionIndex must be 1, 2, 3 or 4");
+        }
+
+        question.setQuestionText(req.questionText);
+        QuizQuestion savedQuestion = quizQuestionRepository.save(question);
+
+        List<QuizOption> options = quizOptionRepository.findByQuestionId(questionId);
+        if (options.size() != 4) {
+            quizOptionRepository.deleteAll(options);
+
+            quizOptionRepository.save(new QuizOption(req.option1, correctIndex == 1, savedQuestion));
+            quizOptionRepository.save(new QuizOption(req.option2, correctIndex == 2, savedQuestion));
+            quizOptionRepository.save(new QuizOption(req.option3, correctIndex == 3, savedQuestion));
+            quizOptionRepository.save(new QuizOption(req.option4, correctIndex == 4, savedQuestion));
+        } else {
+            options.get(0).setOptionText(req.option1);
+            options.get(0).setCorrectOption(correctIndex == 1);
+
+            options.get(1).setOptionText(req.option2);
+            options.get(1).setCorrectOption(correctIndex == 2);
+
+            options.get(2).setOptionText(req.option3);
+            options.get(2).setCorrectOption(correctIndex == 3);
+
+            options.get(3).setOptionText(req.option4);
+            options.get(3).setCorrectOption(correctIndex == 4);
+
+            quizOptionRepository.saveAll(options);
+        }
+
+        activityLogService.log(
+                userEmail,
+                "QUIZ_QUESTION_EDIT",
+                "Updated question in quiz: " + quiz.getTitle(),
+                quiz.getCourse().getTitle()
+        );
+
+        return savedQuestion;
+    }
+
+    public void deleteQuestion(Long questionId, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.getRole() != Role.INSTRUCTOR) {
+            throw new RuntimeException("Only instructors can delete quiz questions");
+        }
+
+        QuizQuestion question = quizQuestionRepository.findById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found"));
+
+        Quiz quiz = question.getQuiz();
+
+        if (!quiz.getCourse().getCreatedByEmail().equals(userEmail)) {
+            throw new RuntimeException("You can only delete questions in your own quizzes");
+        }
+
+        List<QuizOption> options = quizOptionRepository.findByQuestionId(questionId);
+        quizOptionRepository.deleteAll(options);
+        quizQuestionRepository.delete(question);
+
+        activityLogService.log(
+                userEmail,
+                "QUIZ_QUESTION_DELETE",
+                "Deleted question from quiz: " + quiz.getTitle(),
+                quiz.getCourse().getTitle()
+        );
+    }
+
     public QuizDetailsResponse getQuizDetails(Long quizId, String userEmail) {
         Quiz quiz = quizRepository.findById(quizId)
                 .orElseThrow(() -> new RuntimeException("Quiz not found"));
@@ -156,7 +307,9 @@ public class QuizService {
             List<OptionResponse> optionResponses = new ArrayList<>();
 
             for (QuizOption o : options) {
-                boolean showCorrectFlag = user.getRole() == Role.INSTRUCTOR && quiz.getCourse().getCreatedByEmail().equals(userEmail);
+                boolean showCorrectFlag = user.getRole() == Role.INSTRUCTOR &&
+                        quiz.getCourse().getCreatedByEmail().equals(userEmail);
+
                 optionResponses.add(new OptionResponse(
                         o.getId(),
                         o.getOptionText(),

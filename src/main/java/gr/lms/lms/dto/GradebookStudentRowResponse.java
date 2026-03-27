@@ -9,7 +9,8 @@ public class GradebookStudentRowResponse {
     public String studentFullName;
     public Map<String, String> assignmentGrades = new LinkedHashMap<>();
     public Map<String, String> quizScores = new LinkedHashMap<>();
-    public Double average;
+    public Double averageAssignments;
+    public Double averageQuizzes;
 
     public GradebookStudentRowResponse() {
     }

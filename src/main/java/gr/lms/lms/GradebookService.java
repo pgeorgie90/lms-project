@@ -74,8 +74,11 @@ public class GradebookService {
 
             GradebookStudentRowResponse row = new GradebookStudentRowResponse(studentEmail, studentFullName);
 
-            double total = 0.0;
-            int count = 0;
+            double totalAssignment = 0.0;
+            int countAssignment = 0;
+
+            double totalQuiz = 0.0;
+            int countQuiz = 0;
 
             for (Assignment assignment : assignments) {
                 Optional<Submission> submissionOpt =
@@ -84,9 +87,9 @@ public class GradebookService {
                 if (submissionOpt.isPresent()) {
                     Submission submission = submissionOpt.get();
                     if (submission.getGrade() != null) {
-                        row.assignmentGrades.put(assignment.getTitle(), String.valueOf(submission.getGrade()));
-                        total += submission.getGrade();
-                        count++;
+                        row.assignmentGrades.put(assignment.getTitle(), submission.getGrade() + "/100");
+                        totalAssignment += submission.getGrade();
+                        countAssignment++;
                     } else {
                         row.assignmentGrades.put(assignment.getTitle(), "Not graded");
                     }
@@ -108,22 +111,28 @@ public class GradebookService {
                 }
 
                 if (bestAttempt != null) {
-                    row.quizScores.put(
-                            quiz.getTitle(),
-                            bestAttempt.getScore() + "/" + bestAttempt.getTotalQuestions()
-                    );
+                    double percent = bestAttempt.getTotalQuestions() > 0
+                            ? (bestAttempt.getScore() * 100.0) / bestAttempt.getTotalQuestions()
+                            : 0.0;
 
-                    if (bestAttempt.getTotalQuestions() > 0) {
-                        double percent = (bestAttempt.getScore() * 100.0) / bestAttempt.getTotalQuestions();
-                        total += percent;
-                        count++;
-                    }
+                    percent = Math.round(percent * 100.0) / 100.0;
+
+                    row.quizScores.put(quiz.getTitle(), percent + "/100");
+                    totalQuiz += percent;
+                    countQuiz++;
                 } else {
                     row.quizScores.put(quiz.getTitle(), "No attempt");
                 }
             }
 
-            row.average = count > 0 ? Math.round((total / count) * 100.0) / 100.0 : null;
+            row.averageAssignments = countAssignment > 0
+                    ? Math.round((totalAssignment / countAssignment) * 100.0) / 100.0
+                    : null;
+
+            row.averageQuizzes = countQuiz > 0
+                    ? Math.round((totalQuiz / countQuiz) * 100.0) / 100.0
+                    : null;
+
             response.students.add(row);
         }
 
@@ -150,8 +159,11 @@ public class GradebookService {
             row.courseId = course.getId();
             row.courseTitle = course.getTitle();
 
-            double total = 0.0;
-            int count = 0;
+            double totalAssignment = 0.0;
+            int countAssignment = 0;
+
+            double totalQuiz = 0.0;
+            int countQuiz = 0;
 
             for (Assignment assignment : assignments) {
                 Optional<Submission> submissionOpt =
@@ -160,9 +172,9 @@ public class GradebookService {
                 if (submissionOpt.isPresent()) {
                     Submission submission = submissionOpt.get();
                     if (submission.getGrade() != null) {
-                        row.assignmentGrades.put(assignment.getTitle(), String.valueOf(submission.getGrade()));
-                        total += submission.getGrade();
-                        count++;
+                        row.assignmentGrades.put(assignment.getTitle(), submission.getGrade() + "/100");
+                        totalAssignment += submission.getGrade();
+                        countAssignment++;
                     } else {
                         row.assignmentGrades.put(assignment.getTitle(), "Not graded");
                     }
@@ -184,22 +196,28 @@ public class GradebookService {
                 }
 
                 if (bestAttempt != null) {
-                    row.quizScores.put(
-                            quiz.getTitle(),
-                            bestAttempt.getScore() + "/" + bestAttempt.getTotalQuestions()
-                    );
+                    double percent = bestAttempt.getTotalQuestions() > 0
+                            ? (bestAttempt.getScore() * 100.0) / bestAttempt.getTotalQuestions()
+                            : 0.0;
 
-                    if (bestAttempt.getTotalQuestions() > 0) {
-                        double percent = (bestAttempt.getScore() * 100.0) / bestAttempt.getTotalQuestions();
-                        total += percent;
-                        count++;
-                    }
+                    percent = Math.round(percent * 100.0) / 100.0;
+
+                    row.quizScores.put(quiz.getTitle(), percent + "/100");
+                    totalQuiz += percent;
+                    countQuiz++;
                 } else {
                     row.quizScores.put(quiz.getTitle(), "No attempt");
                 }
             }
 
-            row.average = count > 0 ? Math.round((total / count) * 100.0) / 100.0 : null;
+            row.averageAssignments = countAssignment > 0
+                    ? Math.round((totalAssignment / countAssignment) * 100.0) / 100.0
+                    : null;
+
+            row.averageQuizzes = countQuiz > 0
+                    ? Math.round((totalQuiz / countQuiz) * 100.0) / 100.0
+                    : null;
+
             result.add(row);
         }
 

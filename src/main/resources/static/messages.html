@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Messages</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Messages</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/profile.html">Profile</a>
+    <a href="/courses.html">Courses</a>
+    <a href="/my-courses.html">My Courses</a>
+    <a href="/gradebook.html">Gradebook</a>
+    <a href="/deadlines.html">Deadlines</a>
+    <a href="/help.html">Help / About</a>
+    <a href="/messages.html">Messages</a>
+  </nav>
+
+  <main class="page">
+    <div class="card">
+      <h2>User Info</h2>
+      <div class="course-box">
+        <p id="me">Loading...</p>
+        <p><strong>Unread messages:</strong> <span id="unreadCount">0</span></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Send Message</h2>
+      <p id="sendMessageBox" class="alert hidden"></p>
+
+      <label>Recipients (comma separated emails)</label><br/>
+      <input id="recipientEmails" /><br/><br/>
+
+      <label>Subject</label><br/>
+      <input id="messageSubject" /><br/><br/>
+
+      <label>Message</label><br/>
+      <textarea id="messageBody" rows="8"></textarea><br/><br/>
+
+      <button id="sendMessageBtn">Send Message</button>
+    </div>
+
+    <div class="card">
+      <h2>Inbox</h2>
+      <div id="inboxList">Loading inbox...</div>
+    </div>
+
+    <div class="card">
+      <h2>Sent</h2>
+      <div id="sentList">Loading sent messages...</div>
+    </div>
+  </main>
+
+  <script src="/js/messages.js"></script>
+</body>
+</html>

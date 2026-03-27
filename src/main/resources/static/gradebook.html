@@ -17,6 +17,8 @@
     <a href="/my-courses.html" data-i18n="nav_my_courses">My Courses</a>
     <a href="/gradebook.html" data-i18n="nav_gradebook">Gradebook</a>
     <a href="/deadlines.html" data-i18n="nav_deadlines">Deadlines</a>
+    <a href="/help.html">Help / About</a>
+    <a href="/messages.html">Messages</a>
 
     <span style="margin-left:20px;" data-i18n="lang_label">Language</span>
     <select id="languageSwitcher">
@@ -28,14 +30,21 @@
   <main class="page">
     <div class="card">
       <h2 data-i18n="section_user_info">User Info</h2>
-      <p id="me">Loading...</p>
+      <div class="course-box">
+        <p id="me">Loading...</p>
+      </div>
     </div>
 
     <div class="card" id="instructorControls" style="display:none;">
       <h2 data-i18n="section_instructor_gradebook">Instructor Gradebook</h2>
+
       <label data-i18n="label_select_course">Select course</label><br/>
       <select id="courseSelect"></select><br/><br/>
-      <button id="loadCourseGradebookBtn" data-i18n="button_load_gradebook">Load Gradebook</button>
+
+      <div class="actions-row">
+        <button id="loadCourseGradebookBtn" data-i18n="button_load_gradebook">Load Gradebook</button>
+        <button id="exportCoursePdfBtn">Export PDF</button>
+      </div>
     </div>
 
     <div class="card" id="studentArea" style="display:none;">

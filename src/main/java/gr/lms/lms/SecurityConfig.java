@@ -57,6 +57,8 @@ public class SecurityConfig {
                                 "/admin-reports.html",
                                 "/gradebook.html",
                                 "/deadlines.html",
+                                "/help.html",
+                                "/messages.html",
                                 "/api/auth/me",
                                 "/api/auth/logout",
                                 "/api/profile/**",
@@ -70,7 +72,8 @@ public class SecurityConfig {
                                 "/api/admin/**",
                                 "/api/announcements/**",
                                 "/api/gradebook/**",
-                                "/api/deadlines/**"
+                                "/api/deadlines/**",
+                                "/api/messages/**"
                         ).authenticated()
                         .anyRequest().authenticated()
                 )

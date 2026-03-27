@@ -9,8 +9,10 @@ async function loadMe() {
 
   currentUser = await res.json();
 
-  document.getElementById("me").innerText =
-    "Logged in as: " + currentUser.fullName + " (" + currentUser.email + ") role=" + currentUser.role;
+  document.getElementById("me").innerHTML =
+    "<strong>Name:</strong> " + currentUser.fullName + "<br/>" +
+    "<strong>Email:</strong> " + currentUser.email + "<br/>" +
+    "<strong>Role:</strong> " + currentUser.role;
 
   return currentUser;
 }
@@ -56,7 +58,8 @@ async function loadCourseGradebook() {
     html += `<th>Quiz: ${title}</th>`;
   }
 
-  html += "<th>Average</th>";
+  html += "<th>Average Assignments</th>";
+  html += "<th>Average Quizzes</th>";
   html += "</tr></thead><tbody>";
 
   for (const student of data.students) {
@@ -71,12 +74,23 @@ async function loadCourseGradebook() {
       html += `<td>${student.quizScores[title] ?? "-"}</td>`;
     }
 
-    html += `<td>${student.average ?? "-"}</td>`;
+    html += `<td>${student.averageAssignments != null ? student.averageAssignments + "/100" : "-"}</td>`;
+    html += `<td>${student.averageQuizzes != null ? student.averageQuizzes + "/100" : "-"}</td>`;
     html += "</tr>";
   }
 
   html += "</tbody></table>";
   container.innerHTML = html;
+}
+
+async function exportCoursePdf() {
+  const courseId = document.getElementById("courseSelect").value;
+  if (!courseId) {
+    alert("Please select a course first.");
+    return;
+  }
+
+  window.open("/api/gradebook/course/" + courseId + "/export-pdf", "_blank");
 }
 
 async function loadStudentGrades() {
@@ -115,7 +129,8 @@ async function loadStudentGrades() {
     }
     html += `</ul>`;
 
-    html += `<p><strong>Average:</strong> ${course.average ?? "-"}</p>`;
+    html += `<p><strong>Average Assignments:</strong> ${course.averageAssignments != null ? course.averageAssignments + "/100" : "-"}</p>`;
+    html += `<p><strong>Average Quizzes:</strong> ${course.averageQuizzes != null ? course.averageQuizzes + "/100" : "-"}</p>`;
     html += `</div>`;
   }
 
@@ -123,6 +138,7 @@ async function loadStudentGrades() {
 }
 
 document.getElementById("loadCourseGradebookBtn").addEventListener("click", loadCourseGradebook);
+document.getElementById("exportCoursePdfBtn").addEventListener("click", exportCoursePdf);
 
 window.addEventListener("app-language-changed", () => {
   if (currentUser && currentUser.role === "INSTRUCTOR") {

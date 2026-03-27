@@ -2,7 +2,16 @@ const params = new URLSearchParams(window.location.search);
 const quizId = params.get("quizId");
 
 let currentUser = null;
-let currentQuiz = null;
+let quizData = null;
+let editingQuestionId = null;
+
+async function safeText(res) {
+  try {
+    return await res.text();
+  } catch (e) {
+    return "";
+  }
+}
 
 async function loadMe() {
   const res = await fetch("/api/auth/me");
@@ -15,71 +24,61 @@ async function loadMe() {
   return currentUser;
 }
 
-function isInstructor() {
-  return currentUser && currentUser.role === "INSTRUCTOR";
-}
-
-function isStudent() {
-  return currentUser && currentUser.role === "STUDENT";
-}
-
 async function loadQuiz() {
   const res = await fetch("/api/quizzes/" + quizId);
+  const container = document.getElementById("questionsList");
+  const header = document.getElementById("quizHeader");
+
   if (!res.ok) {
-    document.getElementById("quizInfo").innerText = "Could not load quiz.";
+    const text = await safeText(res);
+    header.innerHTML = "<p>Could not load quiz: " + text + "</p>";
+    container.innerHTML = "";
     return;
   }
 
-  currentQuiz = await res.json();
+  quizData = await res.json();
 
-  document.getElementById("quizInfo").innerHTML = `
-    <h2>${currentQuiz.title}</h2>
-  `;
+  header.innerHTML = `<h2>${quizData.title}</h2>`;
+  document.getElementById("editQuizTitle").value = quizData.title;
 
-  if (!isInstructor()) {
-    document.getElementById("questionCreateSection").style.display = "none";
-    document.getElementById("attemptsSection").style.display = "none";
-  }
+  let html = "";
 
-  renderQuestions(currentQuiz.questions);
-}
-
-function renderQuestions(questions) {
-  const container = document.getElementById("questionsList");
-
-  if (!questions || questions.length === 0) {
+  if (!quizData.questions || quizData.questions.length === 0) {
     container.innerHTML = "<p>No questions yet.</p>";
     return;
   }
 
-  let html = "";
+  for (const question of quizData.questions) {
+    html += `<div class="course-box">`;
+    html += `<h3>${question.questionText}</h3>`;
+    html += `<ul>`;
 
-  for (const q of questions) {
-    html += `
-      <div style="border:1px solid #ccc; padding:12px; margin-bottom:12px; background:white;">
-        <h3>${q.questionText}</h3>
-    `;
-
-    if (isInstructor()) {
-      for (const opt of q.options) {
-        html += `
-          <div>
-            ${opt.optionText}
-            ${opt.correctOption ? "✅" : ""}
-          </div>
-        `;
+    let optionIndex = 1;
+    for (const option of question.options) {
+      html += `<li>${optionIndex}. ${option.optionText}`;
+      if (option.correctOption === true) {
+        html += ` <strong>(Correct)</strong>`;
       }
+      html += `</li>`;
+      optionIndex++;
     }
 
-    if (isStudent()) {
-      for (const opt of q.options) {
+    html += `</ul>`;
+
+    if (currentUser.role === "INSTRUCTOR") {
+      html += `
+        <div class="actions-row">
+          <button onclick="openQuestionEditModal(${question.id})">Edit Question</button>
+          <button class="danger" onclick="deleteQuestion(${question.id})">Delete Question</button>
+        </div>
+      `;
+    } else if (currentUser.role === "STUDENT") {
+      for (const option of question.options) {
         html += `
-          <div>
-            <label>
-              <input type="radio" name="question_${q.id}" value="${opt.id}" />
-              ${opt.optionText}
-            </label>
-          </div>
+          <label>
+            <input type="radio" name="question_${question.id}" value="${option.id}" />
+            ${option.optionText}
+          </label><br/>
         `;
       }
     }
@@ -87,34 +86,86 @@ function renderQuestions(questions) {
     html += `</div>`;
   }
 
-  if (isStudent()) {
-    html += `<button onclick="submitQuiz()">Submit Quiz</button>`;
+  container.innerHTML = html;
+
+  if (currentUser.role === "INSTRUCTOR") {
+    document.getElementById("quizEditSection").style.display = "block";
+    document.getElementById("questionCreateSection").style.display = "block";
+    document.getElementById("attemptsSection").style.display = "block";
   }
 
-  container.innerHTML = html;
+  if (currentUser.role === "STUDENT") {
+    document.getElementById("studentSubmitSection").style.display = "block";
+  }
 }
 
-async function createQuestion() {
-  const body = {
-    questionText: document.getElementById("questionText").value,
-    option1: document.getElementById("option1").value,
-    option2: document.getElementById("option2").value,
-    option3: document.getElementById("option3").value,
-    option4: document.getElementById("option4").value,
-    correctOptionIndex: Number(document.getElementById("correctOptionIndex").value)
-  };
+async function saveQuizTitle() {
+  const title = document.getElementById("editQuizTitle").value;
+
+  const res = await fetch("/api/quizzes/" + quizId, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ title })
+  });
+
+  const text = await safeText(res);
+
+  if (!res.ok) {
+    alert("Could not update quiz: " + text);
+    return;
+  }
+
+  await loadQuiz();
+}
+
+async function deleteQuiz() {
+  const ok = confirm("Are you sure you want to delete this entire quiz?");
+  if (!ok) return;
+
+  const res = await fetch("/api/quizzes/" + quizId, {
+    method: "DELETE"
+  });
+
+  const text = await safeText(res);
+
+  if (!res.ok) {
+    alert("Could not delete quiz: " + text);
+    return;
+  }
+
+  alert("Quiz deleted successfully.");
+  history.back();
+}
+
+async function addQuestion() {
+  const questionText = document.getElementById("questionText").value;
+  const option1 = document.getElementById("option1").value;
+  const option2 = document.getElementById("option2").value;
+  const option3 = document.getElementById("option3").value;
+  const option4 = document.getElementById("option4").value;
+  const correctOptionIndex = Number(document.getElementById("correctOptionIndex").value);
 
   const res = await fetch("/api/quizzes/" + quizId + "/questions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify({
+      questionText,
+      option1,
+      option2,
+      option3,
+      option4,
+      correctOptionIndex
+    })
   });
 
+  const text = await safeText(res);
+
   if (!res.ok) {
-    const text = await res.text();
-    alert("Error creating question: " + text);
+    alert("Could not add question: " + text);
     return;
   }
 
@@ -128,15 +179,103 @@ async function createQuestion() {
   await loadQuiz();
 }
 
+function openQuestionEditModal(questionId) {
+  const question = quizData.questions.find(q => q.id === questionId);
+  if (!question) {
+    alert("Question not found.");
+    return;
+  }
+
+  editingQuestionId = questionId;
+
+  document.getElementById("editQuestionText").value = question.questionText;
+  document.getElementById("editOption1").value = question.options[0]?.optionText || "";
+  document.getElementById("editOption2").value = question.options[1]?.optionText || "";
+  document.getElementById("editOption3").value = question.options[2]?.optionText || "";
+  document.getElementById("editOption4").value = question.options[3]?.optionText || "";
+
+  let correctIndex = 1;
+  for (let i = 0; i < question.options.length; i++) {
+    if (question.options[i].correctOption === true) {
+      correctIndex = i + 1;
+      break;
+    }
+  }
+
+  document.getElementById("editCorrectOptionIndex").value = correctIndex;
+  document.getElementById("editQuestionModal").style.display = "flex";
+}
+
+function closeQuestionEditModal() {
+  editingQuestionId = null;
+  document.getElementById("editQuestionModal").style.display = "none";
+}
+
+async function saveQuestionEdit() {
+  if (!editingQuestionId) return;
+
+  const questionText = document.getElementById("editQuestionText").value;
+  const option1 = document.getElementById("editOption1").value;
+  const option2 = document.getElementById("editOption2").value;
+  const option3 = document.getElementById("editOption3").value;
+  const option4 = document.getElementById("editOption4").value;
+  const correctOptionIndex = Number(document.getElementById("editCorrectOptionIndex").value);
+
+  const res = await fetch("/api/quizzes/questions/" + editingQuestionId, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      questionText,
+      option1,
+      option2,
+      option3,
+      option4,
+      correctOptionIndex
+    })
+  });
+
+  const text = await safeText(res);
+
+  if (!res.ok) {
+    alert("Could not update question: " + text);
+    return;
+  }
+
+  closeQuestionEditModal();
+  await loadQuiz();
+}
+
+async function deleteQuestion(questionId) {
+  const ok = confirm("Are you sure you want to delete this question?");
+  if (!ok) return;
+
+  const res = await fetch("/api/quizzes/questions/" + questionId, {
+    method: "DELETE"
+  });
+
+  const text = await safeText(res);
+
+  if (!res.ok) {
+    alert("Could not delete question: " + text);
+    return;
+  }
+
+  await loadQuiz();
+}
+
 async function submitQuiz() {
+  if (!quizData || !quizData.questions) return;
+
   const answers = [];
 
-  for (const q of currentQuiz.questions) {
-    const selected = document.querySelector(`input[name="question_${q.id}"]:checked`);
-    if (selected) {
+  for (const question of quizData.questions) {
+    const checked = document.querySelector(`input[name="question_${question.id}"]:checked`);
+    if (checked) {
       answers.push({
-        questionId: q.id,
-        selectedOptionId: Number(selected.value)
+        questionId: question.id,
+        selectedOptionId: Number(checked.value)
       });
     }
   }
@@ -146,17 +285,18 @@ async function submitQuiz() {
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ answers: answers })
+    body: JSON.stringify({ answers })
   });
 
+  const text = await safeText(res);
+
   if (!res.ok) {
-    const text = await res.text();
-    alert("Quiz submission failed: " + text);
+    alert("Could not submit quiz: " + text);
     return;
   }
 
-  const result = await res.json();
-  alert("Quiz submitted! Score: " + result.score + "/" + result.totalQuestions);
+  const data = JSON.parse(text);
+  alert("Quiz submitted. Score: " + data.score + "/" + data.totalQuestions);
 }
 
 async function loadAttempts() {
@@ -164,24 +304,29 @@ async function loadAttempts() {
   const container = document.getElementById("attemptsList");
 
   if (!res.ok) {
-    container.innerHTML = "<p>Could not load attempts.</p>";
+    const text = await safeText(res);
+    container.innerHTML = "<p>Could not load attempts: " + text + "</p>";
     return;
   }
 
   const attempts = await res.json();
 
-  if (attempts.length === 0) {
+  if (!attempts || attempts.length === 0) {
     container.innerHTML = "<p>No attempts yet.</p>";
     return;
   }
 
   let html = "";
   for (const a of attempts) {
+    const percent = a.totalQuestions > 0
+      ? Math.round((a.score * 10000.0 / a.totalQuestions)) / 100
+      : 0;
+
     html += `
-      <div style="border:1px solid #ddd; padding:10px; margin-bottom:8px; background:#fafafa;">
-        <strong>${a.studentEmail}</strong><br/>
-        <small>Submitted at: ${a.submittedAt}</small><br/>
-        <small>Score: ${a.score}/${a.totalQuestions}</small>
+      <div class="course-box">
+        <p><strong>Student:</strong> ${a.studentEmail}</p>
+        <p><strong>Score:</strong> ${percent}/100</p>
+        <p><strong>Submitted at:</strong> ${a.submittedAt}</p>
       </div>
     `;
   }
@@ -189,8 +334,13 @@ async function loadAttempts() {
   container.innerHTML = html;
 }
 
-document.getElementById("createQuestionBtn").addEventListener("click", createQuestion);
+document.getElementById("saveQuizTitleBtn").addEventListener("click", saveQuizTitle);
+document.getElementById("deleteQuizBtn").addEventListener("click", deleteQuiz);
+document.getElementById("addQuestionBtn").addEventListener("click", addQuestion);
+document.getElementById("submitQuizBtn").addEventListener("click", submitQuiz);
 document.getElementById("loadAttemptsBtn").addEventListener("click", loadAttempts);
+document.getElementById("saveQuestionEditBtn").addEventListener("click", saveQuestionEdit);
+document.getElementById("closeQuestionEditBtn").addEventListener("click", closeQuestionEditModal);
 
 async function init() {
   await loadMe();

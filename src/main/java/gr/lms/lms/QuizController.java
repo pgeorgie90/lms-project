@@ -3,6 +3,8 @@ package gr.lms.lms;
 import gr.lms.lms.dto.CreateQuizQuestionRequest;
 import gr.lms.lms.dto.CreateQuizRequest;
 import gr.lms.lms.dto.SubmitQuizRequest;
+import gr.lms.lms.dto.UpdateQuizQuestionRequest;
+import gr.lms.lms.dto.UpdateQuizRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.security.core.Authentication;
@@ -26,6 +28,21 @@ public class QuizController {
         return quizService.createQuiz(courseId, req, email);
     }
 
+    @PutMapping("/{quizId}")
+    public Quiz updateQuiz(@PathVariable Long quizId,
+                           @Valid @RequestBody UpdateQuizRequest req,
+                           Authentication auth) {
+        String email = auth.getName();
+        return quizService.updateQuiz(quizId, req, email);
+    }
+
+    @DeleteMapping("/{quizId}")
+    public void deleteQuiz(@PathVariable Long quizId,
+                           Authentication auth) {
+        String email = auth.getName();
+        quizService.deleteQuiz(quizId, email);
+    }
+
     @GetMapping("/course/{courseId}")
     public List<Quiz> getQuizzesByCourse(@PathVariable Long courseId,
                                          Authentication auth) {
@@ -39,6 +56,21 @@ public class QuizController {
                                     Authentication auth) {
         String email = auth.getName();
         return quizService.addQuestion(quizId, req, email);
+    }
+
+    @PutMapping("/questions/{questionId}")
+    public QuizQuestion updateQuestion(@PathVariable Long questionId,
+                                       @Valid @RequestBody UpdateQuizQuestionRequest req,
+                                       Authentication auth) {
+        String email = auth.getName();
+        return quizService.updateQuestion(questionId, req, email);
+    }
+
+    @DeleteMapping("/questions/{questionId}")
+    public void deleteQuestion(@PathVariable Long questionId,
+                               Authentication auth) {
+        String email = auth.getName();
+        quizService.deleteQuestion(questionId, email);
     }
 
     @GetMapping("/{quizId}")

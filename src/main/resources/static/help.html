@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>Help / About</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Help / About / FAQ</h1>
+  </header>
+
+  <nav class="navbar">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/profile.html">Profile</a>
+    <a href="/courses.html">Courses</a>
+    <a href="/my-courses.html">My Courses</a>
+    <a href="/gradebook.html">Gradebook</a>
+    <a href="/deadlines.html">Deadlines</a>
+    <a href="/help.html">Help / About</a>
+    <a href="/messages.html">Messages</a>
+  </nav>
+
+  <main class="page">
+    <div class="card">
+      <h2>About this LMS</h2>
+      <p>
+        This Learning Management System supports course creation, lesson delivery,
+        assignment submission, quiz management, grading, statistics, messaging and user administration.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>User Roles</h2>
+      <ul>
+        <li><strong>Student:</strong> enroll in courses, view lessons, submit assignments, take quizzes, view grades.</li>
+        <li><strong>Instructor:</strong> create and manage courses, lessons, announcements, assignments, quizzes and grade students.</li>
+        <li><strong>Admin:</strong> manage users, roles, reports and support messages.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>FAQ</h2>
+      <p><strong>Can a student resubmit an assignment?</strong><br/>Yes, until the due date passes.</p>
+      <p><strong>What happens after the deadline?</strong><br/>Submission and resubmission are blocked.</p>
+      <p><strong>Where do I see grades?</strong><br/>In the Gradebook page.</p>
+      <p><strong>Can instructors export reports?</strong><br/>Yes, they can export gradebook data to PDF.</p>
+    </div>
+
+    <div class="card">
+      <h2>Contact Admin / Support Request</h2>
+      <p id="supportMsg" class="alert hidden"></p>
+
+      <label>Subject</label><br/>
+      <input id="supportSubject" /><br/><br/>
+
+      <label>Message</label><br/>
+      <textarea id="supportBody" rows="8"></textarea><br/><br/>
+
+      <button id="sendSupportBtn">Send Support Request</button>
+    </div>
+  </main>
+
+  <script src="/js/help.js"></script>
+</body>
+</html>
